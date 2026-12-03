@@ -1,0 +1,22 @@
+# Développement : docker compose up -d   → PostgreSQL seul (puis dotnet run)
+# Identifiants de DÉVELOPPEMENT uniquement (repris dans appsettings.json).
+services:
+  postgres:
+    image: postgres:17
+    container_name: bibliotheque-postgres
+    environment:
+      POSTGRES_DB: bibliotheque
+      POSTGRES_USER: bibliotheque
+      POSTGRES_PASSWORD: bibliotheque
+    ports:
+      - "5432:5432"
+    volumes:
+      - donnees:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bibliotheque -d bibliotheque"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  donnees:
