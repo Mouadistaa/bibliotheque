@@ -1,6 +1,46 @@
 @page "/"
+@inject Catalogue Catalogue
 
 <PageTitle>Bibliothèque</PageTitle>
 
 <h1>Bibliothèque</h1>
-<p class="intro">Application du bibliothécaire. Le tableau de bord arrive en M5.</p>
+<p class="intro">
+    Application du bibliothécaire : il est le seul acteur qui utilise le système,
+    pour le compte des usagers (diagramme de cas d'utilisation).
+</p>
+
+<div class="tuiles">
+    <a class="tuile" href="emprunts"><strong>@empruntsEnCours</strong><span>emprunts en cours</span></a>
+    <a class="tuile @(enRetard > 0 ? "alerte" : "")" href="emprunts"><strong>@enRetard</strong><span>en retard</span></a>
+    <a class="tuile" href="reservations"><strong>@reservations</strong><span>réservations</span></a>
+    <a class="tuile" href="oeuvres"><strong>@oeuvres</strong><span>oeuvres</span></a>
+    <a class="tuile" href="exemplaires"><strong>@exemplaires</strong><span>exemplaires</span></a>
+    <a class="tuile" href="usagers"><strong>@usagers</strong><span>usagers</span></a>
+</div>
+
+<h2>Cas d'utilisation</h2>
+<table>
+    <thead><tr><th>Paquetage</th><th>Cas d'utilisation</th><th>Page</th></tr></thead>
+    <tbody>
+        <tr><td>Front Office · Gérer réservation</td><td>Emprunter exemplaire (+ oeuvre réservée), Rendre exemplaire (+ en retard, + abîmé)</td><td><a href="emprunts">Emprunts et retours</a></td></tr>
+        <tr><td>Front Office · Gérer réservation</td><td>Réserver Oeuvre, Annuler résa</td><td><a href="reservations">Réservations</a></td></tr>
+        <tr><td>Front Office · Gérer usager</td><td>Ajouter usager, Modifier usager, Supprimer usager</td><td><a href="usagers">Usagers</a></td></tr>
+        <tr><td>Back Office · Gérer oeuvres</td><td>Ajouter oeuvre, Supprimer oeuvre</td><td><a href="oeuvres">Oeuvres</a></td></tr>
+        <tr><td>Back Office · Gérer exemplaires</td><td>Ajouter exemplaire, modifier exemplaire, Supprimer exemplaire</td><td><a href="exemplaires">Exemplaires</a></td></tr>
+    </tbody>
+</table>
+
+@code {
+    private int empruntsEnCours, enRetard, reservations, oeuvres, exemplaires, usagers;
+
+    protected override void OnInitialized()
+    {
+        var emprunts = Catalogue.Emprunts();
+        empruntsEnCours = emprunts.Count(e => !e.Archive);
+        enRetard = emprunts.Count(e => e.Statut == StatutEmprunt.EnRetard);
+        reservations = Catalogue.Reservations().Count;
+        oeuvres = Catalogue.Oeuvres().Count;
+        exemplaires = Catalogue.Exemplaires().Count;
+        usagers = Catalogue.Usagers().Count;
+    }
+}
