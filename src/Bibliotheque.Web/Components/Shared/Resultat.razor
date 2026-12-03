@@ -1,0 +1,10 @@
+@* Affiche le résultat du dernier message IHM → Gestion *@
+@if (Ihm.DernierResultat is bool ok)
+{
+    <p class="resultat @(ok ? "ok" : "ko")" role="status">@Ihm.DernierMessage</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IHM Ihm { get; set; } = default!;
+}

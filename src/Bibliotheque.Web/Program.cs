@@ -1,25 +1,39 @@
+using Bibliotheque.Controle;
+using Bibliotheque.Web;
 using Bibliotheque.Web.Components;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+// Persistance : PostgreSQL via EF Core. Un contexte par opération de Gestion (fabrique).
+builder.Services.AddDbContextFactory<BibliothequeContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("Bibliotheque")));
+
+// BCE : «control» Gestion, «boundary» IHM (une instance par onglet/circuit Blazor)
+builder.Services.AddScoped<Gestion>();
+builder.Services.AddScoped<IHM>();
+builder.Services.AddScoped<Catalogue>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Création du schéma au démarrage, si la base est vide
+using (var scope = app.Services.CreateScope())
+{
+    var fabrique = scope.ServiceProvider.GetRequiredService<IDbContextFactory<BibliothequeContext>>();
+    using var db = fabrique.CreateDbContext();
+    db.Database.EnsureCreated();
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
 
 app.UseAntiforgery();
-
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
