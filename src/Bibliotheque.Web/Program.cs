@@ -25,6 +25,8 @@ using (var scope = app.Services.CreateScope())
     var fabrique = scope.ServiceProvider.GetRequiredService<IDbContextFactory<BibliothequeContext>>();
     using var db = fabrique.CreateDbContext();
     db.Database.EnsureCreated();
+    if (app.Configuration.GetValue<bool>("Bibliotheque:DonneesDeDemo"))
+        DonneesDeDemo.Charger(scope.ServiceProvider.GetRequiredService<Gestion>(), db);
 }
 
 if (!app.Environment.IsDevelopment())

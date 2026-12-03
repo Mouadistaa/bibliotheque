@@ -8,6 +8,22 @@ on:
 jobs:
   build-test:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: bibliotheque
+          POSTGRES_USER: bibliotheque
+          POSTGRES_PASSWORD: bibliotheque
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bibliotheque -d bibliotheque"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - uses: actions/checkout@v4
 
@@ -21,5 +37,36 @@ jobs:
       - name: Compilation
         run: dotnet build Bibliotheque.slnx --no-restore -c Release
 
-      - name: Tests (xUnit)
+      - name: Tests (xUnit, SQLite en mémoire)
         run: dotnet test Bibliotheque.slnx --no-build -c Release --logger "console;verbosity=normal"
+
+      - name: Test de fumée (Blazor + PostgreSQL + données de démo)
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://localhost:5080
+        run: |
+          dotnet run --project src/Bibliotheque.Web -c Release --no-build --no-launch-profile > app.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://localhost:5080/ > /dev/null && break; sleep 2; done
+          for page in "" usagers oeuvres exemplaires emprunts reservations; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:5080/$page")
+            echo "/$page -> HTTP $code"
+            test "$code" = "200" || { cat app.log; exit 1; }
+          done
+          curl -s http://localhost:5080/oeuvres | grep -q "Le Petit Prince" || { echo "Données de démo absentes"; cat app.log; exit 1; }
+          echo "Application OK sur PostgreSQL"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Application complète avec Docker Compose (PostgreSQL + image de l'application)
+        run: |
+          docker compose --profile app up -d --build
+          for i in $(seq 1 40); do curl -sf http://localhost:8080/ > /dev/null && break; sleep 3; done
+          curl -s http://localhost:8080/oeuvres | grep -q "Le Petit Prince" || { docker compose --profile app logs; exit 1; }
+          echo "Image Docker OK"
+
+      - name: Arrêt
+        if: always()
+        run: docker compose --profile app down -v
