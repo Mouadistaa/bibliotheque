@@ -26,6 +26,21 @@ public sealed class BaseDeTest : IDisposable
 
     public BibliothequeContext Db() => Fabrique.CreateDbContext();
 
+    /// <summary>Un usager « Martin », une oeuvre « Germinal » avec <paramref name="exemplaires"/> exemplaires.</summary>
+    public void Catalogue(int exemplaires = 1)
+    {
+        Assert.True(Gestion.AjouterUsager("Martin", "Alice", "Nancy"));
+        Assert.True(Gestion.AjouterOeuvre("Germinal", "Émile Zola", "Livre"));
+        for (var i = 0; i < exemplaires; i++)
+            Assert.True(Gestion.AjouterExemplaire("Germinal", "bon état"));
+    }
+
+    public int PremierExemplaire()
+    {
+        using var db = Db();
+        return db.Exemplaires.OrderBy(x => x.Id).First().Id;
+    }
+
     public void Dispose()
     {
         _connexion.Dispose();
