@@ -1,0 +1,101 @@
+@page "/exemplaires"
+@inject IHM Ihm
+@inject Catalogue Catalogue
+
+<PageTitle>Gérer exemplaires</PageTitle>
+
+<h1>Gérer exemplaires</h1>
+<Resultat Ihm="Ihm" />
+
+<div class="grille">
+    <section class="carte">
+        <h2>Ajouter exemplaire</h2>
+        <label>Oeuvre (titre) <input list="titres" @bind="titreAjout" /></label>
+        <label>État <input list="etats" @bind="etatAjout" /></label>
+        <button @onclick="Ajouter">Ajouter</button>
+    </section>
+
+    <section class="carte">
+        <h2>modifier exemplaire</h2>
+        <label>Oeuvre (titre) <input list="titres" @bind="titreModif" /></label>
+        <label>N° d'exemplaire <input type="number" min="1" @bind="idModif" /></label>
+        <label>Nouvel état <input list="etats" @bind="etatModif" /></label>
+        <button @onclick="Modifier">Modifier</button>
+    </section>
+
+    <section class="carte">
+        <h2>Supprimer exemplaire</h2>
+        <label>Oeuvre (titre) <input list="titres" @bind="titreSuppr" /></label>
+        <label>N° d'exemplaire <input type="number" min="1" @bind="idSuppr" /></label>
+        <p class="aide">Seul un exemplaire « En rayon » peut être supprimé.</p>
+        <button class="danger" @onclick="Supprimer">Supprimer</button>
+    </section>
+</div>
+
+<datalist id="titres">
+    @foreach (var t in titres)
+    {
+        <option value="@t"></option>
+    }
+</datalist>
+
+<datalist id="etats">
+    <option value="bon état"></option>
+    <option value="état moyen"></option>
+    <option value="mauvais état"></option>
+</datalist>
+
+<h2>Exemplaires</h2>
+<table>
+    <thead><tr><th>N°</th><th>Oeuvre</th><th>État</th><th>Statut</th></tr></thead>
+    <tbody>
+        @foreach (var x in exemplaires)
+        {
+            <tr>
+                <td>@x.Id</td>
+                <td>@x.Oeuvre.Titre</td>
+                <td>@x.Etat</td>
+                <td><span class="badge @(x.Statut == StatutExemplaire.EnRayon ? "ok" : "info")">@(x.Statut == StatutExemplaire.EnRayon ? "En rayon" : "Emprunté")</span></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private string titreAjout = "", etatAjout = "bon état";
+    private string titreModif = "", etatModif = "";
+    private int idModif;
+    private string titreSuppr = "";
+    private int idSuppr;
+    private List<Exemplaire> exemplaires = [];
+    private List<string> titres = [];
+
+    protected override void OnInitialized() => Rafraichir();
+
+    private void Rafraichir()
+    {
+        exemplaires = Catalogue.Exemplaires();
+        titres = Catalogue.Oeuvres().Select(o => o.Titre).ToList();
+    }
+
+    // message 1 de « Ajouter exemplaire »
+    private void Ajouter()
+    {
+        Ihm.AjouterExemplaire(titreAjout, etatAjout);
+        Rafraichir();
+    }
+
+    // message 1 de « modifier exemplaire »
+    private void Modifier()
+    {
+        Ihm.ModifierExemplaire(titreModif, idModif, etatModif);
+        Rafraichir();
+    }
+
+    // message 1 de « Supprimer exemplaire »
+    private void Supprimer()
+    {
+        Ihm.SupprimerExemplaire(titreSuppr, idSuppr);
+        Rafraichir();
+    }
+}
