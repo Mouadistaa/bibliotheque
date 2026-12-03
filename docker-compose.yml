@@ -1,4 +1,5 @@
 # Développement : docker compose up -d   → PostgreSQL seul (puis dotnet run)
+# Démo complète : docker compose --profile app up -d --build   → PostgreSQL + application (http://localhost:8080)
 # Identifiants de DÉVELOPPEMENT uniquement (repris dans appsettings.json).
 services:
   postgres:
@@ -17,6 +18,19 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  app:
+    profiles: ["app"]
+    build: .
+    container_name: bibliotheque-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Bibliotheque: "Host=postgres;Port=5432;Database=bibliotheque;Username=bibliotheque;Password=bibliotheque"
+      Bibliotheque__DonneesDeDemo: "true"
+    ports:
+      - "8080:8080"
 
 volumes:
   donnees:
