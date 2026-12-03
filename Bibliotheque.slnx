@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bibliotheque.Controle/Bibliotheque.Controle.csproj" />
+    <Project Path="src/Bibliotheque.Entites/Bibliotheque.Entites.csproj" />
+    <Project Path="src/Bibliotheque.Web/Bibliotheque.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bibliotheque.Tests/Bibliotheque.Tests.csproj" />
+  </Folder>
+</Solution>

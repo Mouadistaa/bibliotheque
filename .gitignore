@@ -1,0 +1,77 @@
+# ---------------------------------------------------------------- .NET / C#
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+project.lock.json
+project.fragment.lock.json
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+!**/[Pp]ackages/build/
+
+# Résultats de tests et couverture
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# ---------------------------------------------------------------- IDE
+# Visual Studio (Baptiste)
+.vs/
+*.vspscc
+*.vssscc
+# JetBrains Rider (Mouad)
+.idea/
+*.sln.iml
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# ---------------------------------------------------------------- Visual Paradigm
+# Le .vpp est versionné ; pas ses fichiers temporaires
+*.vpp.lck
+*.vpp.bak*
+*.vpp~
+*.vux
+
+# ---------------------------------------------------------------- Secrets et configuration locale
+# (les identifiants Kapps'UL vont dans « dotnet user-secrets », jamais dans le dépôt)
+.env
+.env.*
+appsettings.*.local.json
+*.pfx
+*.pem
+
+# ---------------------------------------------------------------- Claude Code
+# Réglages personnels (les réglages partagés .claude/settings.json et .claude/commands/ restent versionnés)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# ---------------------------------------------------------------- Python (tools/vpp_spec.py)
+__pycache__/
+*.pyc
+
+# ---------------------------------------------------------------- Système
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+*.swp
+*.tmp
