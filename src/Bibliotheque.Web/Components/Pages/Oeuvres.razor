@@ -1,0 +1,80 @@
+@page "/oeuvres"
+@inject IHM Ihm
+@inject Catalogue Catalogue
+
+<PageTitle>Gérer oeuvres</PageTitle>
+
+<h1>Gérer oeuvres</h1>
+<Resultat Ihm="Ihm" />
+
+<div class="grille">
+    <section class="carte">
+        <h2>Ajouter oeuvre</h2>
+        <label>Titre <input @bind="titre" /></label>
+        <label>Auteur <input @bind="auteur" /></label>
+        <label>Type
+            <select @bind="type">
+                <option value="Livre">Livre</option>
+                <option value="Magazine">Magazine</option>
+            </select>
+        </label>
+        <button @onclick="Ajouter">Ajouter</button>
+    </section>
+
+    <section class="carte">
+        <h2>Supprimer oeuvre</h2>
+        <label>Titre <input list="titres" @bind="titreASupprimer" /></label>
+        <p class="aide">Supprime aussi ses exemplaires. Refusé si un exemplaire est emprunté ou si l'oeuvre est réservée.</p>
+        <button class="danger" @onclick="Supprimer">Supprimer</button>
+    </section>
+</div>
+
+<datalist id="titres">
+    @foreach (var o in oeuvres)
+    {
+        <option value="@o.Titre"></option>
+    }
+</datalist>
+
+<h2>Catalogue</h2>
+<table>
+    <thead><tr><th>Titre</th><th>Auteur</th><th>Type</th><th>Exemplaires</th><th>En rayon</th><th>Réservations</th></tr></thead>
+    <tbody>
+        @foreach (var o in oeuvres)
+        {
+            <tr>
+                <td>@o.Titre</td>
+                <td>@o.Auteur</td>
+                <td>@(o is Livre ? "Livre" : "Magazine")</td>
+                <td>@(o.Exemplaires.Count)</td>
+                <td>@(o.Exemplaires.Count(x => x.Statut == StatutExemplaire.EnRayon))</td>
+                <td>@(o.Reservations.Count)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private string titre = "", auteur = "", type = "Livre";
+    private string titreASupprimer = "";
+    private List<Oeuvre> oeuvres = [];
+
+    protected override void OnInitialized() => Rafraichir();
+
+    private void Rafraichir() => oeuvres = Catalogue.Oeuvres();
+
+    // message 1 de « Ajouter oeuvre »
+    private void Ajouter()
+    {
+        Ihm.AjouterOeuvre(titre, auteur, type);
+        if (Ihm.DernierResultat == true) titre = auteur = "";
+        Rafraichir();
+    }
+
+    // message 1 de « Supprimer oeuvre »
+    private void Supprimer()
+    {
+        Ihm.SupprimerOeuvre(titreASupprimer);
+        Rafraichir();
+    }
+}
