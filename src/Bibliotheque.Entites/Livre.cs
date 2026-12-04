@@ -1,6 +1,6 @@
 namespace Bibliotheque.Entites;
 
-/// <summary>«entity» Livre — généralisation de <see cref="Oeuvre"/>.</summary>
+/// <summary>«entity» Livre, généralisation de <see cref="Oeuvre"/>.</summary>
 public class Livre : Oeuvre
 {
     /// <summary>Constructeur réservé à EF Core.</summary>

@@ -3,7 +3,7 @@ using Bibliotheque.Controle;
 namespace Bibliotheque.Web;
 
 /// <summary>
-/// «boundary» IHM — reçoit le message n°1 de chaque diagramme de séquence
+/// «boundary» IHM : reçoit le message n°1 de chaque diagramme de séquence
 /// (<c>public void xxx(...)</c>, envoyé par le Bibliothécaire depuis une page) et
 /// transmet le message n°2 à <see cref="Gestion"/>.
 /// Classe « partial » comme Gestion : une seule classe, un fichier par paquetage.

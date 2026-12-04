@@ -27,14 +27,14 @@ public class Usager : ISupprimable
     /// <summary>-adresse : string</summary>
     public string Adresse { get; private set; } = "";
 
-    /// <summary>Association « fait » : Usager 1 — 0..* Emprunt.</summary>
+    /// <summary>Association « fait » : Usager 1 - 0..* Emprunt.</summary>
     public List<Emprunt> Emprunts { get; } = [];
 
-    /// <summary>Association « fait » : Usager 1 — 0..* Réservation.</summary>
+    /// <summary>Association « fait » : Usager 1 - 0..* Réservation.</summary>
     public List<Reservation> Reservations { get; } = [];
 
     /// <summary>
-    /// /nbEmprunts : int — attribut dérivé : nombre d'emprunts en cours (non archivés).
+    /// /nbEmprunts : int, attribut dérivé : nombre d'emprunts en cours (non archivés).
     /// Calculé à chaque lecture, jamais stocké. Nécessite que <see cref="Emprunts"/> soit chargé.
     /// </summary>
     public int NbEmprunts => Emprunts.Count(e => !e.Archive);

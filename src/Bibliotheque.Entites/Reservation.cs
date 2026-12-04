@@ -11,11 +11,11 @@ public class Reservation : ISupprimable
     /// <summary>-date : Date</summary>
     public DateOnly Date { get; private set; }
 
-    /// <summary>Association « fait » : Réservation 0..* — 1 Usager.</summary>
+    /// <summary>Association « fait » : Réservation 0..* - 1 Usager.</summary>
     public Usager Usager { get; private set; } = null!;
     public int UsagerId { get; private set; }
 
-    /// <summary>Association « a » : Réservation 0..* — 1 Oeuvre.</summary>
+    /// <summary>Association « a » : Réservation 0..* - 1 Oeuvre.</summary>
     public Oeuvre Oeuvre { get; private set; } = null!;
     public int OeuvreId { get; private set; }
 

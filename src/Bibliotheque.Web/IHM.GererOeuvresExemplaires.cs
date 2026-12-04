@@ -2,7 +2,7 @@ using Bibliotheque.Controle;
 
 namespace Bibliotheque.Web;
 
-/// <summary>Paquetage « Gérer exemplaires et oeuvres » — Baptiste.</summary>
+/// <summary>Paquetage « Gérer exemplaires et oeuvres », Baptiste.</summary>
 public partial class IHM
 {
     public void AjouterOeuvre(string titre, string auteur, string type) =>

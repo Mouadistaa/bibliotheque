@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bibliotheque.Tests;
 
-/// <summary>Paquetage « Gérer réservation » — Mouad. Un test (au moins) par diagramme de séquence, à travers «control» Gestion.</summary>
+/// <summary>Paquetage « Gérer réservation », Mouad. Un test (au moins) par diagramme de séquence, à travers «control» Gestion.</summary>
 public class GererReservationTests : IDisposable
 {
     private readonly BaseDeTest _b = new();

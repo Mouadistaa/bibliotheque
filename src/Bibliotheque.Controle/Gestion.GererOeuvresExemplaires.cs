@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bibliotheque.Controle;
 
-/// <summary>Paquetage « Gérer exemplaires et oeuvres » (Back Office) — Baptiste.</summary>
+/// <summary>Paquetage « Gérer exemplaires et oeuvres » (Back Office), Baptiste.</summary>
 public partial class Gestion
 {
     /// <summary>Séquence « Ajouter oeuvre ».</summary>

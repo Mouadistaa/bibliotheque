@@ -3,7 +3,7 @@ using Bibliotheque.Entites;
 
 namespace Bibliotheque.Web;
 
-/// <summary>Paquetage « Gérer réservation » — Mouad.</summary>
+/// <summary>Paquetage « Gérer réservation », Mouad.</summary>
 public partial class IHM
 {
     public void Emprunter(string nom, string titre) =>

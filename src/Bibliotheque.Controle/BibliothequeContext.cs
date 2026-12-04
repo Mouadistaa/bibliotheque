@@ -7,9 +7,9 @@ namespace Bibliotheque.Controle;
 /// Persistance EF Core des classes «entity». Les associations et multiplicités suivent
 /// le diagramme de classes :
 /// <list type="bullet">
-/// <item>Oeuvre 1 — 0..* Exemplaire (« possède ») : supprimer une oeuvre supprime ses exemplaires.</item>
-/// <item>Exemplaire 0..1 — 0..* Emprunt (« a ») : un emprunt archivé survit au retrait de son exemplaire.</item>
-/// <item>Usager 1 — 0..* Emprunt (« fait »), Usager 1 — 0..* Réservation (« fait »), Oeuvre 1 — 0..* Réservation (« a »).</item>
+/// <item>Oeuvre 1 - 0..* Exemplaire (« possède ») : supprimer une oeuvre supprime ses exemplaires.</item>
+/// <item>Exemplaire 0..1 - 0..* Emprunt (« a ») : un emprunt archivé survit au retrait de son exemplaire.</item>
+/// <item>Usager 1 - 0..* Emprunt (« fait »), Usager 1 - 0..* Réservation (« fait »), Oeuvre 1 - 0..* Réservation (« a »).</item>
 /// <item>Livre et Magazine spécialisent Oeuvre (une table, colonne discriminante « type »).</item>
 /// </list>
 /// </summary>

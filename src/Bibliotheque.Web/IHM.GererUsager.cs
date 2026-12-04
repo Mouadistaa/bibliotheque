@@ -2,7 +2,7 @@ using Bibliotheque.Controle;
 
 namespace Bibliotheque.Web;
 
-/// <summary>Paquetage « Gérer usager » — Baptiste.</summary>
+/// <summary>Paquetage « Gérer usager », Baptiste.</summary>
 public partial class IHM
 {
     public void AjouterUsager(string nom, string prenom, string adresse) =>
