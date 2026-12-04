@@ -15,7 +15,7 @@ Le code suit à la lettre la conception UML faite dans Visual Paradigm :
 | Persistance | Entity Framework Core 10 + PostgreSQL 17 |
 | Tests | xUnit + SQLite en mémoire |
 | CI | GitHub Actions |
-| Déploiement | Docker Compose ; base possible sur Kapps'UL |
+| Déploiement | Docker Compose |
 
 ## Architecture : Boundary / Control / Entity
 
@@ -29,7 +29,6 @@ correspond à un projet :
 | «entity» | `src/Bibliotheque.Entites` | les 7 classes du diagramme de classes |
 
 Le lien entre chaque élément UML et le code est dans [docs/TRACABILITE.md](docs/TRACABILITE.md).
-Les images des diagrammes sont dans [docs/conception/images](docs/conception/images).
 
 ## Démarrer
 
@@ -45,13 +44,5 @@ Tests (sans Docker, SQLite en mémoire) :
 
     dotnet test
 
-Application complète dans Docker et base hébergée sur Kapps'UL : voir
+Application complète dans Docker : voir
 [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
-
-## Travailler à deux
-
-- `main` est protégée : une branche par tâche, une pull request relue par
-  l'autre, CI verte avant fusion.
-- Messages de commit : `feat`, `fix`, `test`, `docs`, `conception`, `chore`.
-- La conception d'abord : si un comportement doit changer, on modifie le
-  `.vpp` dans la même pull request.

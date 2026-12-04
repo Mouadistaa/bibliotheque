@@ -7,77 +7,94 @@
 <h1>Réservations</h1>
 <Resultat Ihm="Ihm" />
 
-<div class="grille">
-    <section class="carte">
-        <h2>Réserver Oeuvre</h2>
-        <label>Usager (nom) <input list="noms" @bind="nom" /></label>
-        <label>Oeuvre (titre) <input list="titres" @bind="titre" /></label>
-        <p class="aide">Possible seulement si aucun exemplaire de l'oeuvre n'est en rayon.</p>
-        <button @onclick="Reserver">Réserver</button>
-    </section>
+<section class="carte formulaire">
+    <h2>Nouvelle réservation</h2>
+    <div class="champs">
+        <label>Usager
+            <select @bind="nom">
+                <option value="">Choisir un usager</option>
+                @foreach (var u in usagers)
+                {
+                    <option value="@u.Nom">@u.Nom @u.Prenom</option>
+                }
+            </select>
+        </label>
+        <label>Œuvre
+            <select @bind="titre">
+                <option value="">Choisir une œuvre</option>
+                @foreach (var o in oeuvres)
+                {
+                    <option value="@o.Titre">@o.Titre</option>
+                }
+            </select>
+        </label>
+    </div>
+    <p class="aide">Une œuvre se réserve quand aucun de ses exemplaires n'est disponible.</p>
+    <button disabled="@(nom == "" || titre == "")" @onclick="Reserver">Réserver</button>
+</section>
 
-    <section class="carte">
-        <h2>Annuler résa</h2>
-        <label>Usager (nom) <input list="noms" @bind="nomAnnul" /></label>
-        <label>Oeuvre (titre) <input list="titres" @bind="titreAnnul" /></label>
-        <button class="danger" @onclick="Annuler">Annuler la réservation</button>
-    </section>
-</div>
-
-<datalist id="noms">
-    @foreach (var u in noms)
-    {
-        <option value="@u"></option>
-    }
-</datalist>
-<datalist id="titres">
-    @foreach (var t in titres)
-    {
-        <option value="@t"></option>
-    }
-</datalist>
-
-<h2>Réservations en attente</h2>
-<table>
-    <thead><tr><th>Date</th><th>Usager</th><th>Oeuvre</th></tr></thead>
-    <tbody>
-        @foreach (var r in reservations)
-        {
-            <tr>
-                <td>@(r.Date.ToString("dd/MM/yyyy"))</td>
-                <td>@r.Usager.Prenom @r.Usager.Nom</td>
-                <td>@r.Oeuvre.Titre</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<h2>En attente</h2>
+@if (reservations.Count == 0)
+{
+    <p class="vide">Aucune réservation en attente.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Date</th><th>Usager</th><th>Œuvre</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var r in reservations)
+            {
+                <tr>
+                    <td>@(r.Date.ToString("dd/MM/yyyy"))</td>
+                    <td>@r.Usager.Prenom @r.Usager.Nom</td>
+                    <td>@r.Oeuvre.Titre</td>
+                    <td class="actions">
+                        @if (r.Id == aAnnuler)
+                        {
+                            <button class="ligne danger" @onclick="() => Annuler(r)">Confirmer</button>
+                            <button class="ligne secondaire" @onclick="() => aAnnuler = null">Non</button>
+                        }
+                        else
+                        {
+                            <button class="ligne secondaire" @onclick="() => aAnnuler = r.Id">Annuler</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 
 @code {
     private string nom = "", titre = "";
-    private string nomAnnul = "", titreAnnul = "";
+    private int? aAnnuler;
     private List<Reservation> reservations = [];
-    private List<string> noms = [], titres = [];
+    private List<Usager> usagers = [];
+    private List<Oeuvre> oeuvres = [];
 
     protected override void OnInitialized() => Rafraichir();
 
     private void Rafraichir()
     {
         reservations = Catalogue.Reservations();
-        noms = Catalogue.Usagers().Select(u => u.Nom).ToList();
-        titres = Catalogue.Oeuvres().Select(o => o.Titre).ToList();
+        usagers = Catalogue.Usagers();
+        oeuvres = Catalogue.Oeuvres();
     }
 
-    // message 1 de « Réserver Oeuvre »
+    // message 1 de « Réserver Oeuvre » : reserver(nom, titre)
     private void Reserver()
     {
         Ihm.Reserver(nom, titre);
+        if (Ihm.DernierResultat == true) nom = titre = "";
         Rafraichir();
     }
 
-    // message 1 de « Annuler résa »
-    private void Annuler()
+    // message 1 de l'annulation de réservation : annulerReservation(nom, titre)
+    private void Annuler(Reservation r)
     {
-        Ihm.AnnulerReservation(nomAnnul, titreAnnul);
+        Ihm.AnnulerReservation(r.Usager.Nom, r.Oeuvre.Titre);
+        aAnnuler = null;
         Rafraichir();
     }
 }

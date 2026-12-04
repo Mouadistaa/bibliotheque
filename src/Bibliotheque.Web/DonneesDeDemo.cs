@@ -21,10 +21,10 @@ public static class DonneesDeDemo
         gestion.AjouterOeuvre("Le Petit Prince", "Antoine de Saint-Exupéry", "Livre");
         gestion.AjouterOeuvre("Science & Vie n°1300", "Collectif", "Magazine");
 
-        gestion.AjouterExemplaire("Les Misérables", "bon etat");
-        gestion.AjouterExemplaire("Les Misérables", "bon etat");
-        gestion.AjouterExemplaire("Le Petit Prince", "bon etat");
-        gestion.AjouterExemplaire("Science & Vie n°1300", "bon etat");
+        gestion.AjouterExemplaire("Les Misérables", "bon état");
+        gestion.AjouterExemplaire("Les Misérables", "bon état");
+        gestion.AjouterExemplaire("Le Petit Prince", "bon état");
+        gestion.AjouterExemplaire("Science & Vie n°1300", "bon état");
 
         gestion.Emprunter("Martin", "Le Petit Prince");
         gestion.Reserver("Bernard", "Le Petit Prince");

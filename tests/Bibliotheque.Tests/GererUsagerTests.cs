@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bibliotheque.Tests;
 
-/// <summary>Paquetage « Gérer usager » — Baptiste. Un test (au moins) par diagramme de séquence, à travers «control» Gestion.</summary>
+/// <summary>Paquetage « Gérer usager », Baptiste. Un test (au moins) par diagramme de séquence, à travers «control» Gestion.</summary>
 public class GererUsagerTests : IDisposable
 {
     private readonly BaseDeTest _b = new();

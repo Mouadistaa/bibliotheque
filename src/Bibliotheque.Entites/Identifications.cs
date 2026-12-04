@@ -18,7 +18,7 @@ public static class Identifications
 
     /// <summary>
     /// Exemplaire : +identification(oeuvre : Oeuvre) : Exemplaire {static}
-    /// — un exemplaire de l'oeuvre qui est « En rayon » (null si aucun).
+    /// Résultat : un exemplaire de l'oeuvre qui est « En rayon » (null si aucun).
     /// </summary>
     public static Exemplaire? Identification(this IQueryable<Exemplaire> exemplaires, Oeuvre oeuvre) =>
         exemplaires
@@ -32,7 +32,7 @@ public static class Identifications
 
     /// <summary>
     /// Emprunt : +identification(exemplaire : Exemplaire) : Emprunt {static}
-    /// — l'emprunt non archivé de cet exemplaire (null si l'exemplaire est en rayon).
+    /// Résultat : l'emprunt non archivé de cet exemplaire (null si l'exemplaire est en rayon).
     /// </summary>
     public static Emprunt? Identification(this IQueryable<Emprunt> emprunts, Exemplaire exemplaire) =>
         emprunts.FirstOrDefault(e => e.ExemplaireId == exemplaire.Id && !e.Archive);

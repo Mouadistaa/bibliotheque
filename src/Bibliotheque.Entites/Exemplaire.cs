@@ -21,11 +21,11 @@ public class Exemplaire : ISupprimable
     /// <summary>-etat : string (ex. « bon état », « mauvais état »)</summary>
     public string Etat { get; private set; } = "";
 
-    /// <summary>Association « possède » : Exemplaire 0..* — 1 Oeuvre.</summary>
+    /// <summary>Association « possède » : Exemplaire 0..* - 1 Oeuvre.</summary>
     public Oeuvre Oeuvre { get; private set; } = null!;
     public int OeuvreId { get; private set; }
 
-    /// <summary>Association « a » : Exemplaire 0..1 — 0..* Emprunt.</summary>
+    /// <summary>Association « a » : Exemplaire 0..1 - 0..* Emprunt.</summary>
     public List<Emprunt> Emprunts { get; } = [];
 
     [NotMapped]

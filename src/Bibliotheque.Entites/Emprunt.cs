@@ -16,16 +16,16 @@ public enum StatutEmprunt
 /// <summary>«entity» Emprunt.</summary>
 public class Emprunt
 {
-    /// <summary>-dureeEmprunt : int {static} — durée du prêt en jours.</summary>
+    /// <summary>-dureeEmprunt : int {static}, durée du prêt en jours.</summary>
     public static int DureeEmprunt { get; } = 21;
 
     /// <summary>-id : int</summary>
     public int Id { get; private set; }
 
-    /// <summary>-date : Date — date de l'emprunt (dateJour).</summary>
+    /// <summary>-date : Date, date de l'emprunt (dateJour).</summary>
     public DateOnly Date { get; private set; }
 
-    /// <summary>-dateRetour : Date — date de retour prévue.</summary>
+    /// <summary>-dateRetour : Date, date de retour prévue.</summary>
     public DateOnly DateRetour { get; private set; }
 
     /// <summary>-nbJourRetard : int</summary>
@@ -34,12 +34,12 @@ public class Emprunt
     /// <summary>-archive : boolean</summary>
     public bool Archive { get; private set; }
 
-    /// <summary>Association « fait » : Emprunt 0..* — 1 Usager.</summary>
+    /// <summary>Association « fait » : Emprunt 0..* - 1 Usager.</summary>
     public Usager Usager { get; private set; } = null!;
     public int UsagerId { get; private set; }
 
     /// <summary>
-    /// Association « a » : Emprunt 0..* — 0..1 Exemplaire
+    /// Association « a » : Emprunt 0..* - 0..1 Exemplaire
     /// (un emprunt archivé peut survivre à son exemplaire retiré).
     /// </summary>
     public Exemplaire? Exemplaire { get; private set; }
@@ -72,15 +72,15 @@ public class Emprunt
     }
 
     /// <summary>
-    /// +calculerNbJourRetard() : int — activité « Calculer NbJourRetard = Today() - DateRetour ».
+    /// +calculerNbJourRetard() : int, activité « Calculer NbJourRetard = Today() - DateRetour ».
     /// </summary>
     public int CalculerNbJourRetard() => Math.Max(0, Calendrier.Today().DayNumber - DateRetour.DayNumber);
 
     /// <summary>
-    /// +enregistrerNbJourRetard(nbJourRetard : int) : void — activité « Enregistrer NbJourRetard dans l'emprunt ».
+    /// +enregistrerNbJourRetard(nbJourRetard : int) : void, activité « Enregistrer NbJourRetard dans l'emprunt ».
     /// </summary>
     public void EnregistrerNbJourRetard(int nbJourRetard) => NbJourRetard = nbJourRetard;
 
-    /// <summary>+archiver() : void — activité « Archiver l'emprunt ».</summary>
+    /// <summary>+archiver() : void, activité « Archiver l'emprunt ».</summary>
     public void Archiver() => Archive = true;
 }

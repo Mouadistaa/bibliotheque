@@ -12,7 +12,7 @@ public enum StatutOeuvre
     Reservee,
 }
 
-/// <summary>«entity» Oeuvre {abstract} — spécialisée en <see cref="Livre"/> et <see cref="Magazine"/>.</summary>
+/// <summary>«entity» Oeuvre {abstract}, spécialisée en <see cref="Livre"/> et <see cref="Magazine"/>.</summary>
 public abstract class Oeuvre : ISupprimable
 {
     /// <summary>-id : int</summary>
@@ -24,14 +24,14 @@ public abstract class Oeuvre : ISupprimable
     /// <summary>-auteur : string</summary>
     public string Auteur { get; private set; } = "";
 
-    /// <summary>Association « possède » : Oeuvre 1 — 0..* Exemplaire.</summary>
+    /// <summary>Association « possède » : Oeuvre 1 - 0..* Exemplaire.</summary>
     public List<Exemplaire> Exemplaires { get; } = [];
 
-    /// <summary>Association « a » : Oeuvre 1 — 0..* Réservation.</summary>
+    /// <summary>Association « a » : Oeuvre 1 - 0..* Réservation.</summary>
     public List<Reservation> Reservations { get; } = [];
 
     /// <summary>
-    /// /nbRésa : int — attribut dérivé : nombre de réservations en attente sur l'oeuvre.
+    /// /nbRésa : int, attribut dérivé : nombre de réservations en attente sur l'oeuvre.
     /// Calculé à chaque lecture, jamais stocké. Nécessite que <see cref="Reservations"/> soit chargé.
     /// </summary>
     public int NbResa => Reservations.Count(r => !r.EstSupprime);

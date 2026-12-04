@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bibliotheque.Controle;
 
-/// <summary>Paquetage « Gérer usager » (Front Office) — Baptiste.</summary>
+/// <summary>Paquetage « Gérer usager » (Front Office), Baptiste.</summary>
 public partial class Gestion
 {
     /// <summary>Séquence « Ajouter usager ».</summary>

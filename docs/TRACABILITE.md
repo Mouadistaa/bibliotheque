@@ -63,27 +63,33 @@ des messages sont écrits en commentaire dans le code.
 ## 4. Choix d'implémentation (ce que la conception ne dit pas)
 
 Ces points ne changent aucun comportement du modèle ; ils le rendent
-exécutable. Ils sont décidés dans `docs/conception/ECARTS.md`.
+exécutable.
 
 - Identifiants : la conception identifie un usager par son nom et une oeuvre
   par son titre. La base impose donc l'unicité de `usager.Nom`,
   de `oeuvre.Titre` et d'une réservation par couple usager/oeuvre.
-- Contrôles de saisie hors diagrammes (liste complète, ECARTS E3) : saisie vide
+- Contrôles de saisie hors diagrammes (liste complète) : saisie vide
   refusée dans toutes les méthodes de `Gestion` ; `AjouterUsager` et
   `ModifierUsager` refusent un nom déjà utilisé ; `AjouterOeuvre` refuse un
   titre déjà utilisé et un type autre que « Livre » ou « Magazine » ; `Reserver`
   refuse une double réservation en réutilisant `identification(usager, oeuvre)` ;
   le constructeur `Emprunt(...)` lève `ArgumentException` si l'exemplaire
   n'appartient pas à l'oeuvre.
-- Durée d'emprunt : `dureeEmprunt = 21` jours (ECARTS E1).
-- Suppressions (ECARTS E2) : une oeuvre réservée ne peut pas être supprimée
+- Durée d'emprunt : le modèle ne donne pas de valeur initiale à
+  `dureeEmprunt`, on retient 21 jours.
+- Suppressions : une oeuvre réservée ne peut pas être supprimée
   (garde du message 4 de « Supprimer oeuvre ») ; supprimer un usager supprime
   ses réservations et ses emprunts archivés (sorties des machines à états de
   Réservation et d'Emprunt).
-- `identification(oeuvre)` d'Exemplaire : premier exemplaire en rayon, plus petit `Id` (ECARTS E4).
+- `identification(oeuvre)` d'Exemplaire : premier exemplaire en rayon, plus
+  petit `Id`, seul sens compatible avec la garde `[exemplaire = null]` de
+  « Réserver Oeuvre ».
 - Exemplaire retiré : ses emprunts archivés sont conservés avec `ExemplaireId = null`,
   d'où la multiplicité `0..1`.
 - Listes affichées : `Catalogue`, en lecture seule. Ce n'est pas un cas
   d'utilisation : toute modification passe par `IHM → Gestion`.
 - Résultat affiché : `IHM` garde le booléen renvoyé par `Gestion` pour
   afficher un message au bibliothécaire.
+- Pages : l'usager, l'oeuvre ou l'exemplaire est choisi dans une liste
+  déroulante ou sur la ligne du tableau ; la page transmet son nom, son titre
+  ou son numéro à `IHM`, avec les paramètres du message 1.

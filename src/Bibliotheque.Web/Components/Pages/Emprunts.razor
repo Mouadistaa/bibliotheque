@@ -2,111 +2,137 @@
 @inject IHM Ihm
 @inject Catalogue Catalogue
 
-<PageTitle>Emprunts et retours</PageTitle>
+<PageTitle>Prêts</PageTitle>
 
-<h1>Emprunts et retours</h1>
+<h1>Prêts</h1>
 <Resultat Ihm="Ihm" />
 
-<div class="grille">
-    <section class="carte">
-        <h2>Emprunter exemplaire</h2>
-        <label>Usager (nom) <input list="noms" @bind="nom" /></label>
-        <label>Oeuvre (titre) <input list="titres" @bind="titre" /></label>
-        <p class="aide">
-            Un exemplaire en rayon est choisi automatiquement. Si l'usager avait réservé
-            l'oeuvre, sa réservation est annulée (extension « oeuvre réservée »).
-        </p>
-        <button @onclick="Emprunter">Emprunter</button>
-    </section>
+<section class="carte formulaire">
+    <h2>Nouveau prêt</h2>
+    <div class="champs">
+        <label>Usager
+            <select @bind="nom">
+                <option value="">Choisir un usager</option>
+                @foreach (var u in usagers)
+                {
+                    <option value="@u.Nom">@u.Nom @u.Prenom</option>
+                }
+            </select>
+        </label>
+        <label>Œuvre
+            <select @bind="titre">
+                <option value="">Choisir une œuvre</option>
+                @foreach (var o in oeuvres)
+                {
+                    <option value="@o.Titre">@o.Titre (@Disponibles(o))</option>
+                }
+            </select>
+        </label>
+    </div>
+    <button disabled="@(nom == "" || titre == "")" @onclick="Emprunter">Enregistrer le prêt</button>
+</section>
 
-    <section class="carte">
-        <h2>Rendre exemplaire</h2>
-        <label>Oeuvre (titre) <input list="titres" @bind="titreRendu" /></label>
-        <label>N° d'exemplaire <input type="number" min="1" @bind="idRendu" /></label>
-        <label class="case"><input type="checkbox" @bind="abime" /> Exemplaire abîmé</label>
-        <p class="aide">
-            En retard : le nombre de jours de retard est enregistré.
-            Abîmé : l'exemplaire passe en « mauvais état » puis est retiré.
-        </p>
-        <button @onclick="Rendre">Rendre</button>
-    </section>
-</div>
+<h2>Prêts en cours</h2>
+@if (enCours.Count == 0)
+{
+    <p class="vide">Aucun prêt en cours.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Usager</th><th>Œuvre</th><th>Exemplaire</th><th>Prêté le</th><th>Retour prévu</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var e in enCours)
+            {
+                <tr>
+                    <td>@e.Usager.Prenom @e.Usager.Nom</td>
+                    <td>@e.Exemplaire!.Oeuvre.Titre</td>
+                    <td>n°@e.ExemplaireId</td>
+                    <td>@(e.Date.ToString("dd/MM/yyyy"))</td>
+                    <td>@(e.DateRetour.ToString("dd/MM/yyyy"))</td>
+                    <td>
+                        @if (e.Statut == StatutEmprunt.EnRetard)
+                        {
+                            <span class="badge ko">En retard (@e.CalculerNbJourRetard() j)</span>
+                        }
+                        else
+                        {
+                            <span class="badge info">En cours</span>
+                        }
+                    </td>
+                    <td class="actions">
+                        <label class="case"><input type="checkbox" checked="@abimes.Contains(e.Id)" @onchange="() => Basculer(e.Id)" /> abîmé</label>
+                        <button class="ligne" @onclick="() => Rendre(e)">Rendre</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 
-<datalist id="noms">
-    @foreach (var u in noms)
-    {
-        <option value="@u"></option>
-    }
-</datalist>
-<datalist id="titres">
-    @foreach (var t in titres)
-    {
-        <option value="@t"></option>
-    }
-</datalist>
-
-<h2>Emprunts</h2>
-<table>
-    <thead><tr><th>Usager</th><th>Oeuvre</th><th>N°</th><th>Date</th><th>Retour prévu</th><th>Statut</th><th>Jours de retard</th></tr></thead>
-    <tbody>
-        @foreach (var e in emprunts)
-        {
-            <tr class="@(e.Archive ? "archive" : "")">
-                <td>@e.Usager.Nom</td>
-                <td>@(e.Exemplaire?.Oeuvre.Titre ?? "(exemplaire retiré)")</td>
-                <td>@(e.ExemplaireId?.ToString() ?? "—")</td>
-                <td>@(e.Date.ToString("dd/MM/yyyy"))</td>
-                <td>@(e.DateRetour.ToString("dd/MM/yyyy"))</td>
-                <td><span class="badge @(Classe(e.Statut))">@(Libelle(e.Statut))</span></td>
-                <td>@(e.NbJourRetard > 0 ? e.NbJourRetard : (e.Statut == StatutEmprunt.EnRetard ? e.CalculerNbJourRetard() : 0))</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<details class="historique">
+    <summary>Historique (@archives.Count)</summary>
+    <table>
+        <thead><tr><th>Usager</th><th>Œuvre</th><th>Exemplaire</th><th>Prêté le</th><th>Retour prévu</th><th>Jours de retard</th></tr></thead>
+        <tbody>
+            @foreach (var e in archives)
+            {
+                <tr class="archive">
+                    <td>@e.Usager.Prenom @e.Usager.Nom</td>
+                    <td>@(e.Exemplaire?.Oeuvre.Titre ?? "")</td>
+                    <td>@(e.ExemplaireId is int id ? $"n°{id}" : "retiré")</td>
+                    <td>@(e.Date.ToString("dd/MM/yyyy"))</td>
+                    <td>@(e.DateRetour.ToString("dd/MM/yyyy"))</td>
+                    <td>@e.NbJourRetard</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</details>
 
 @code {
     private string nom = "", titre = "";
-    private string titreRendu = "";
-    private int idRendu;
-    private bool abime;
-    private List<Emprunt> emprunts = [];
-    private List<string> noms = [], titres = [];
+    private readonly HashSet<int> abimes = [];
+    private List<Emprunt> enCours = [], archives = [];
+    private List<Usager> usagers = [];
+    private List<Oeuvre> oeuvres = [];
 
     protected override void OnInitialized() => Rafraichir();
 
     private void Rafraichir()
     {
-        emprunts = Catalogue.Emprunts();
-        noms = Catalogue.Usagers().Select(u => u.Nom).ToList();
-        titres = Catalogue.Oeuvres().Select(o => o.Titre).ToList();
+        var emprunts = Catalogue.Emprunts();
+        enCours = emprunts.Where(e => !e.Archive).ToList();
+        archives = emprunts.Where(e => e.Archive).ToList();
+        usagers = Catalogue.Usagers();
+        oeuvres = Catalogue.Oeuvres();
     }
 
-    // message 1 de « Emprunter exemplaire » (et de son extension « oeuvre réservée »)
+    private static string Disponibles(Oeuvre o) =>
+        o.Exemplaires.Count(x => x.Statut == StatutExemplaire.EnRayon) switch
+        {
+            0 => "aucun disponible",
+            1 => "1 disponible",
+            var n => $"{n} disponibles",
+        };
+
+    private void Basculer(int id)
+    {
+        if (!abimes.Remove(id)) abimes.Add(id);
+    }
+
+    // message 1 de « Emprunter exemplaire » et de « Emprunter un exemplaire d'une oeuvre réservée »
     private void Emprunter()
     {
         Ihm.Emprunter(nom, titre);
+        if (Ihm.DernierResultat == true) nom = titre = "";
         Rafraichir();
     }
 
-    // message 1 de « Rendre exemplaire » (et de ses extensions « en retard » / « abîmé »)
-    private void Rendre()
+    // message 1 de « Rendre exemplaire », « Rendre un exemplaire en retard » et « rendre un exemplaire abimé »
+    private void Rendre(Emprunt e)
     {
-        Ihm.Rendre(titreRendu, idRendu, abime);
-        abime = false;
+        Ihm.Rendre(e.Exemplaire!.Oeuvre.Titre, e.ExemplaireId!.Value, abimes.Remove(e.Id));
         Rafraichir();
     }
-
-    private static string Libelle(StatutEmprunt s) => s switch
-    {
-        StatutEmprunt.EnCours => "En cours",
-        StatutEmprunt.EnRetard => "En retard",
-        _ => "Archivé",
-    };
-
-    private static string Classe(StatutEmprunt s) => s switch
-    {
-        StatutEmprunt.EnCours => "info",
-        StatutEmprunt.EnRetard => "ko",
-        _ => "neutre",
-    };
 }

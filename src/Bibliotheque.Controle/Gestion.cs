@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Bibliotheque.Controle;
 
 /// <summary>
-/// «control» Gestion — reçoit le message n°2 de chaque diagramme de séquence
+/// «control» Gestion : reçoit le message n°2 de chaque diagramme de séquence
 /// (<c>public booléen xxx(...)</c>) et enchaîne les messages vers les «entity».
 /// La classe est « partial » : UNE seule classe Gestion (la ligne de vie :Gestion des séquences),
 /// écrite dans plusieurs fichiers, un par paquetage de cas d'utilisation,

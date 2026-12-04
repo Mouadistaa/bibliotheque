@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bibliotheque.Controle;
 
-/// <summary>Paquetage « Gérer réservation » (Front Office) — Mouad.</summary>
+/// <summary>Paquetage « Gérer réservation » (Front Office), Mouad.</summary>
 public partial class Gestion
 {
     /// <summary>
@@ -21,8 +21,8 @@ public partial class Gestion
         var oeuvre = db.Oeuvres.Identification(titre);                    // 4 (4) : identification(titre)
         if (oeuvre is null) return false;
 
-        var reservation = db.Reservations.Identification(usager, oeuvre); // — (5) : identification(usager, oeuvre)
-        reservation?.SupprimerReservation();                              // — (6) : [réservation existante] supprimerReservation()
+        var reservation = db.Reservations.Identification(usager, oeuvre); // - (5) : identification(usager, oeuvre)
+        reservation?.SupprimerReservation();                              // - (6) : [réservation existante] supprimerReservation()
 
         var exemplaire = db.Exemplaires.Identification(oeuvre);           // 5 (7) : identification(oeuvre)
         if (exemplaire is null) return false;
