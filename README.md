@@ -15,7 +15,7 @@ Le code suit à la lettre la conception UML faite dans Visual Paradigm :
 | Persistance | Entity Framework Core 10 + PostgreSQL 17 |
 | Tests | xUnit + SQLite en mémoire |
 | CI | GitHub Actions |
-| Déploiement | Docker Compose ; base possible sur Kapps'UL |
+| Déploiement | Docker Compose |
 
 ## Architecture : Boundary / Control / Entity
 

@@ -51,7 +51,7 @@ coverage*.info
 *.vux
 
 # ---------------------------------------------------------------- Secrets et configuration locale
-# (les identifiants Kapps'UL vont dans « dotnet user-secrets », jamais dans le dépôt)
+# (les identifiants de base vont dans « dotnet user-secrets », jamais dans le dépôt)
 .env
 .env.*
 appsettings.*.local.json
