@@ -58,15 +58,6 @@ appsettings.*.local.json
 *.pfx
 *.pem
 
-# ---------------------------------------------------------------- Claude Code
-# Réglages personnels (les réglages partagés .claude/settings.json et .claude/commands/ restent versionnés)
-.claude/settings.local.json
-CLAUDE.local.md
-
-# ---------------------------------------------------------------- Python (tools/vpp_spec.py)
-__pycache__/
-*.pyc
-
 # ---------------------------------------------------------------- Système
 Thumbs.db
 ehthumbs.db

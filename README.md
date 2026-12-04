@@ -29,7 +29,6 @@ correspond à un projet :
 | «entity» | `src/Bibliotheque.Entites` | les 7 classes du diagramme de classes |
 
 Le lien entre chaque élément UML et le code est dans [docs/TRACABILITE.md](docs/TRACABILITE.md).
-Les images des diagrammes sont dans [docs/conception/images](docs/conception/images).
 
 ## Démarrer
 
