@@ -2,72 +2,86 @@
 @inject IHM Ihm
 @inject Catalogue Catalogue
 
-<PageTitle>Gérer usager</PageTitle>
+<PageTitle>Usagers</PageTitle>
 
-<h1>Gérer usager</h1>
+<h1>Usagers</h1>
 <Resultat Ihm="Ihm" />
 
-<div class="grille">
-    <section class="carte">
-        <h2>Ajouter usager</h2>
-        <label>Nom <input @bind="nom" /></label>
-        <label>Prénom <input @bind="prenom" /></label>
-        <label>Adresse <input @bind="adresse" /></label>
-        <button @onclick="Ajouter">Ajouter</button>
-    </section>
+<section class="carte formulaire">
+    <h2>Nouvel usager</h2>
+    <div class="champs">
+        <label>Nom <input @bind="nom" @bind:event="oninput" /></label>
+        <label>Prénom <input @bind="prenom" @bind:event="oninput" /></label>
+        <label>Adresse <input @bind="adresse" @bind:event="oninput" /></label>
+    </div>
+    <button disabled="@Incomplet(nom, prenom, adresse)" @onclick="Ajouter">Enregistrer</button>
+</section>
 
-    <section class="carte">
-        <h2>Modifier usager</h2>
-        <label>Usager (nom actuel) <input list="noms" @bind="ancienNom" /></label>
-        <label>Nouveau nom <input @bind="nouveauNom" /></label>
-        <label>Nouveau prénom <input @bind="nouveauPrenom" /></label>
-        <label>Nouvelle adresse <input @bind="nouvelleAdresse" /></label>
-        <button @onclick="Modifier">Modifier</button>
-    </section>
-
-    <section class="carte">
-        <h2>Supprimer usager</h2>
-        <label>Usager (nom) <input list="noms" @bind="nomASupprimer" /></label>
-        <p class="aide">Refusé si l'usager a un emprunt en cours.</p>
-        <button class="danger" @onclick="Supprimer">Supprimer</button>
-    </section>
-</div>
-
-<datalist id="noms">
-    @foreach (var u in usagers)
-    {
-        <option value="@u.Nom">@u.Prenom @u.Nom</option>
-    }
-</datalist>
-
-<h2>Usagers enregistrés</h2>
 <table>
-    <thead><tr><th>Nom</th><th>Prénom</th><th>Adresse</th><th>Emprunts en cours</th><th>Réservations</th></tr></thead>
+    <thead><tr><th>Nom</th><th>Prénom</th><th>Adresse</th><th>Prêts en cours</th><th>Réservations</th><th></th></tr></thead>
     <tbody>
         @foreach (var u in usagers)
         {
-            <tr>
-                <td>@u.Nom</td>
-                <td>@u.Prenom</td>
-                <td>@u.Adresse</td>
-                <td>@(u.Emprunts.Count(e => !e.Archive))</td>
-                <td>@(u.Reservations.Count)</td>
-            </tr>
+            @if (u.Nom == enEdition)
+            {
+                <tr class="edition">
+                    <td><input @bind="nouveauNom" @bind:event="oninput" aria-label="Nom" /></td>
+                    <td><input @bind="nouveauPrenom" @bind:event="oninput" aria-label="Prénom" /></td>
+                    <td><input @bind="nouvelleAdresse" @bind:event="oninput" aria-label="Adresse" /></td>
+                    <td>@(u.Emprunts.Count(e => !e.Archive))</td>
+                    <td>@(u.Reservations.Count)</td>
+                    <td class="actions">
+                        <button class="ligne" disabled="@Incomplet(nouveauNom, nouveauPrenom, nouvelleAdresse)" @onclick="() => Modifier(u.Nom)">Enregistrer</button>
+                        <button class="ligne secondaire" @onclick="() => enEdition = null">Annuler</button>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                <tr>
+                    <td>@u.Nom</td>
+                    <td>@u.Prenom</td>
+                    <td>@u.Adresse</td>
+                    <td>@(u.Emprunts.Count(e => !e.Archive))</td>
+                    <td>@(u.Reservations.Count)</td>
+                    <td class="actions">
+                        @if (u.Nom == aSupprimer)
+                        {
+                            <button class="ligne danger" @onclick="() => Supprimer(u.Nom)">Confirmer</button>
+                            <button class="ligne secondaire" @onclick="() => aSupprimer = null">Non</button>
+                        }
+                        else
+                        {
+                            <button class="ligne secondaire" @onclick="() => Editer(u)">Modifier</button>
+                            <button class="ligne secondaire" @onclick="() => { aSupprimer = u.Nom; enEdition = null; }">Supprimer</button>
+                        }
+                    </td>
+                </tr>
+            }
         }
     </tbody>
 </table>
 
 @code {
     private string nom = "", prenom = "", adresse = "";
-    private string ancienNom = "", nouveauNom = "", nouveauPrenom = "", nouvelleAdresse = "";
-    private string nomASupprimer = "";
+    private string? enEdition, aSupprimer;
+    private string nouveauNom = "", nouveauPrenom = "", nouvelleAdresse = "";
     private List<Usager> usagers = [];
 
     protected override void OnInitialized() => Rafraichir();
 
     private void Rafraichir() => usagers = Catalogue.Usagers();
 
-    // message 1 de « Ajouter usager » : Bibliothécaire → IHM.ajouterUsager(nom, prenom, adresse)
+    private static bool Incomplet(params string[] valeurs) => valeurs.Any(string.IsNullOrWhiteSpace);
+
+    private void Editer(Usager u)
+    {
+        enEdition = u.Nom;
+        aSupprimer = null;
+        (nouveauNom, nouveauPrenom, nouvelleAdresse) = (u.Nom, u.Prenom, u.Adresse);
+    }
+
+    // message 1 de « Ajouter usager » : ajouterUsager(nom, prenom, adresse)
     private void Ajouter()
     {
         Ihm.AjouterUsager(nom, prenom, adresse);
@@ -75,17 +89,19 @@
         Rafraichir();
     }
 
-    // message 1 de « Modifier usager »
-    private void Modifier()
+    // message 1 de « Modifier usager » : modifierUsager(ancienNom, nom, prenom, adresse)
+    private void Modifier(string ancienNom)
     {
         Ihm.ModifierUsager(ancienNom, nouveauNom, nouveauPrenom, nouvelleAdresse);
+        if (Ihm.DernierResultat == true) enEdition = null;
         Rafraichir();
     }
 
-    // message 1 de « Supprimer usager »
-    private void Supprimer()
+    // message 1 de « Supprimer usager » : supprimerUsager(nom)
+    private void Supprimer(string nomUsager)
     {
-        Ihm.SupprimerUsager(nomASupprimer);
+        Ihm.SupprimerUsager(nomUsager);
+        aSupprimer = null;
         Rafraichir();
     }
 }
