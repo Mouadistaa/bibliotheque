@@ -44,13 +44,5 @@ Tests (sans Docker, SQLite en mémoire) :
 
     dotnet test
 
-Application complète dans Docker et base hébergée sur Kapps'UL : voir
+Application complète dans Docker : voir
 [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
-
-## Travailler à deux
-
-- `main` est protégée : une branche par tâche, une pull request relue par
-  l'autre, CI verte avant fusion.
-- Messages de commit : `feat`, `fix`, `test`, `docs`, `conception`, `chore`.
-- La conception d'abord : si un comportement doit changer, on modifie le
-  `.vpp` dans la même pull request.
