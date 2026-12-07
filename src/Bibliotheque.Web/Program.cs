@@ -19,13 +19,16 @@ builder.Services.AddScoped<Catalogue>();
 
 var app = builder.Build();
 
-// Création du schéma au démarrage, si la base est vide
+// Création du schéma au démarrage, si la base est vide.
+// --reset-demo : supprime la base, la recrée et recharge les données de démo.
+var reinitialiserDemo = args.Contains("--reset-demo");
 using (var scope = app.Services.CreateScope())
 {
     var fabrique = scope.ServiceProvider.GetRequiredService<IDbContextFactory<BibliothequeContext>>();
     using var db = fabrique.CreateDbContext();
+    if (reinitialiserDemo) db.Database.EnsureDeleted();
     db.Database.EnsureCreated();
-    if (app.Configuration.GetValue<bool>("Bibliotheque:DonneesDeDemo"))
+    if (reinitialiserDemo || app.Configuration.GetValue<bool>("Bibliotheque:DonneesDeDemo"))
         DonneesDeDemo.Charger(scope.ServiceProvider.GetRequiredService<Gestion>(), db);
 }
 

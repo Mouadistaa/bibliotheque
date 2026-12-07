@@ -66,3 +66,7 @@ $RECYCLE.BIN/
 .DS_Store
 *.swp
 *.tmp
+
+# ---------------------------------------------------------------- Démo
+# Fiche de démo locale (non versionnée)
+demo.md
