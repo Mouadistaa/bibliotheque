@@ -132,4 +132,24 @@ public class GererReservationTests : IDisposable
         Assert.True(emprunt.Archive);
         Assert.Null(emprunt.ExemplaireId);
     }
+
+    [Fact]
+    public void Rendre_abime_l_historique_garde_le_titre_de_l_oeuvre()
+    {
+        _b.Catalogue(exemplaires: 2);
+        G.Emprunter("Martin", "Germinal");
+        var id = _b.PremierExemplaire();
+
+        Assert.True(G.Rendre("Germinal", id, abime: true));
+
+        using var db = _b.Db();
+        // page Exemplaires : l'exemplaire abîmé est retiré (« Retour [Abîmé] / supprimerExemplaire() »)
+        var exemplaires = db.Exemplaires.Include(x => x.Oeuvre).ToList();
+        Assert.DoesNotContain(exemplaires, x => x.Id == id);
+        Assert.Equal("Germinal", Assert.Single(exemplaires).Oeuvre.Titre);
+        // page Prêts, historique : l'emprunt archivé affiche toujours le titre de l'oeuvre
+        var emprunt = db.Emprunts.Single(e => e.Archive);
+        Assert.Null(emprunt.ExemplaireId);
+        Assert.Equal("Germinal", db.TitresDesEmprunts()[emprunt.Id]);
+    }
 }

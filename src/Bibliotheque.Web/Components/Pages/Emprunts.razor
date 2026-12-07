@@ -79,7 +79,7 @@ else
             {
                 <tr class="archive">
                     <td>@e.Usager.Prenom @e.Usager.Nom</td>
-                    <td>@(e.Exemplaire?.Oeuvre.Titre ?? "")</td>
+                    <td>@titres.GetValueOrDefault(e.Id, "")</td>
                     <td>@(e.ExemplaireId is int id ? $"n°{id}" : "retiré")</td>
                     <td>@(e.Date.ToString("dd/MM/yyyy"))</td>
                     <td>@(e.DateRetour.ToString("dd/MM/yyyy"))</td>
@@ -94,6 +94,7 @@ else
     private string nom = "", titre = "";
     private readonly HashSet<int> abimes = [];
     private List<Emprunt> enCours = [], archives = [];
+    private Dictionary<int, string> titres = [];
     private List<Usager> usagers = [];
     private List<Oeuvre> oeuvres = [];
 
@@ -104,6 +105,7 @@ else
         var emprunts = Catalogue.Emprunts();
         enCours = emprunts.Where(e => !e.Archive).ToList();
         archives = emprunts.Where(e => e.Archive).ToList();
+        titres = Catalogue.TitresDesEmprunts();
         usagers = Catalogue.Usagers();
         oeuvres = Catalogue.Oeuvres();
     }

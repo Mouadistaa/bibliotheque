@@ -85,7 +85,10 @@ exécutable.
   petit `Id`, seul sens compatible avec la garde `[exemplaire = null]` de
   « Réserver Oeuvre ».
 - Exemplaire retiré : ses emprunts archivés sont conservés avec `ExemplaireId = null`,
-  d'où la multiplicité `0..1`.
+  d'où la multiplicité `0..1`. Pour que l'historique affiche encore le titre,
+  la table `emprunt` garde en colonne fantôme (`OeuvreId`, sans propriété C#)
+  l'oeuvre reçue par `Emprunt(usager, oeuvre, exemplaire, dateJour)` :
+  la classe `Emprunt` du diagramme n'est pas modifiée.
 - Listes affichées : `Catalogue`, en lecture seule. Ce n'est pas un cas
   d'utilisation : toute modification passe par `IHM → Gestion`.
 - Résultat affiché : `IHM` garde le booléen renvoyé par `Gestion` pour
