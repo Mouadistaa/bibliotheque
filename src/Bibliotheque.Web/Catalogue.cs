@@ -47,6 +47,13 @@ public class Catalogue(IDbContextFactory<BibliothequeContext> fabrique)
             .OrderBy(e => e.Archive).ThenByDescending(e => e.Date).ToList();
     }
 
+    /// <summary>Titre de l'oeuvre par id d'emprunt, y compris quand l'exemplaire a été retiré.</summary>
+    public Dictionary<int, string> TitresDesEmprunts()
+    {
+        using var db = fabrique.CreateDbContext();
+        return db.TitresDesEmprunts();
+    }
+
     public List<Reservation> Reservations()
     {
         using var db = fabrique.CreateDbContext();

@@ -9,12 +9,18 @@ namespace Bibliotheque.Controle;
 /// <list type="bullet">
 /// <item>Oeuvre 1 - 0..* Exemplaire (« possède ») : supprimer une oeuvre supprime ses exemplaires.</item>
 /// <item>Exemplaire 0..1 - 0..* Emprunt (« a ») : un emprunt archivé survit au retrait de son exemplaire.</item>
+/// <item>L'emprunt garde aussi, en colonne fantôme, l'oeuvre reçue par son constructeur
+/// <c>Emprunt(usager, oeuvre, exemplaire, dateJour)</c> : l'historique affiche son titre
+/// même après « Retour [Abîmé] / supprimerExemplaire() ». La classe Emprunt n'est pas modifiée.</item>
 /// <item>Usager 1 - 0..* Emprunt (« fait »), Usager 1 - 0..* Réservation (« fait »), Oeuvre 1 - 0..* Réservation (« a »).</item>
 /// <item>Livre et Magazine spécialisent Oeuvre (une table, colonne discriminante « type »).</item>
 /// </list>
 /// </summary>
 public class BibliothequeContext(DbContextOptions<BibliothequeContext> options) : DbContext(options)
 {
+    /// <summary>Propriété fantôme (shadow) d'Emprunt : clé de l'oeuvre empruntée.</summary>
+    private const string OeuvreDeLEmprunt = "OeuvreId";
+
     public DbSet<Usager> Usagers => Set<Usager>();
     public DbSet<Oeuvre> Oeuvres => Set<Oeuvre>();
     public DbSet<Exemplaire> Exemplaires => Set<Exemplaire>();
@@ -67,6 +73,11 @@ public class BibliothequeContext(DbContextOptions<BibliothequeContext> options) 
                 .HasForeignKey(x => x.ExemplaireId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<Oeuvre>()
+                .WithMany()
+                .HasForeignKey(OeuvreDeLEmprunt)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<Reservation>(e =>
@@ -88,11 +99,25 @@ public class BibliothequeContext(DbContextOptions<BibliothequeContext> options) 
     /// <summary>
     /// Les opérations supprimerXxx() des entités les marquent (<see cref="ISupprimable"/>) ;
     /// la suppression réelle a lieu ici, au moment de l'enregistrement.
+    /// Un nouvel emprunt y est aussi rattaché à l'oeuvre de son exemplaire.
     /// </summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
+        foreach (var entree in ChangeTracker.Entries<Emprunt>().Where(e => e.State == EntityState.Added))
+            entree.Property(OeuvreDeLEmprunt).CurrentValue ??= entree.Entity.Exemplaire?.OeuvreId;
         foreach (var entree in ChangeTracker.Entries<ISupprimable>().Where(e => e.Entity.EstSupprime).ToList())
             entree.State = EntityState.Deleted;
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
+
+    /// <summary>
+    /// Titre de l'oeuvre de chaque emprunt, par id d'emprunt. Sert à l'historique des prêts :
+    /// l'exemplaire d'un emprunt archivé a pu être retiré (<c>ExemplaireId = null</c>).
+    /// </summary>
+    public Dictionary<int, string> TitresDesEmprunts() =>
+        Emprunts.Join(Oeuvres,
+                e => EF.Property<int?>(e, OeuvreDeLEmprunt),
+                o => (int?)o.Id,
+                (e, o) => new { e.Id, o.Titre })
+            .ToDictionary(x => x.Id, x => x.Titre);
 }
